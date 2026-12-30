@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luyện tập Công nghệ 7 – Giải cứu khu rừng</title>
+<style>
+:root{--bg:#071321;--panel:#102238;--panel2:#142b43;--line:#28445f;--text:#eef6ff;--muted:#a9bfd3;--blue:#48b5ff;--green:#42d69a;--red:#ff747e;--gold:#ffd36a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#12395a 0,#071321 42%);font-family:system-ui,Segoe UI,Arial,sans-serif;color:var(--text);min-height:100vh}
+main{max-width:900px;margin:auto;padding:24px 16px 60px}.hero{padding:24px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,#123653,#102238 65%);box-shadow:0 16px 45px #0005}
+.kicker{color:#83d0ff;font-weight:700;letter-spacing:.12em;font-size:.75rem}.hero h1{margin:8px 0;font-size:clamp(1.7rem,5vw,2.5rem)}.hero p{color:var(--muted);margin:8px 0 0;line-height:1.6}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.pill{background:#071a2b;border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:.9rem}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0 12px;flex-wrap:wrap}.progress{height:8px;background:#1a3046;border-radius:20px;overflow:hidden;margin:10px 0 20px}.bar{height:100%;width:0;background:linear-gradient(90deg,#3ba7ff,#48dfb0);transition:width .25s}
+.card{background:linear-gradient(160deg,#102238,#0c1c2d);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 12px 35px #0003}
+.qtop{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--muted);font-size:.9rem}.tag{color:#9bd8ff;background:#153b59;padding:5px 10px;border-radius:999px}
+h2{font-size:1.18rem;line-height:1.6;margin:18px 0}.hint{color:var(--muted);font-size:.92rem;margin-bottom:14px}
+.options{display:grid;gap:10px}.opt{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border:1px solid var(--line);border-radius:13px;background:#10263b;cursor:pointer;transition:.15s}.opt:hover{border-color:var(--blue);background:#15314a}.opt input{margin-top:4px;accent-color:#48b5ff;transform:scale(1.15)}.opt span{line-height:1.45}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.btn{border:0;border-radius:12px;padding:11px 17px;font-weight:750;cursor:pointer;background:var(--blue);color:#062036}.btn.secondary{background:#203950;color:var(--text);border:1px solid var(--line)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.feedback{display:none;margin-top:18px;padding:14px 16px;border-radius:13px;line-height:1.6}.feedback.good{display:block;background:#10392f;border:1px solid #237c60}.feedback.bad{display:block;background:#3c2029;border:1px solid #93434e}
+input[type=number]{width:120px;padding:12px;border-radius:10px;border:1px solid var(--line);background:#071a2b;color:white;font-size:1rem}
+.result{display:none;text-align:center;margin-top:18px;padding:24px;background:#10283e;border:1px solid var(--line);border-radius:18px}.result strong{font-size:2rem;color:var(--gold)}
+footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:22px}
+@media(max-width:600px){.card{padding:17px}.hero{padding:20px}}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+<div class="kicker">CÔNG NGHỆ 7 • ÔN TẬP TRỒNG VÀ BẢO VỆ RỪNG</div>
+<h1>🌲 Giải cứu khu rừng</h1>
+<p>Bộ luyện tập tổng hợp các câu hỏi về phân loại rừng, vai trò của rừng, trồng cây con và chăm sóc rừng đã làm trong cuộc trò chuyện. Mỗi lượt câu hỏi được xáo trộn; chọn đáp án rồi bấm <b>Kiểm tra</b> để xem giải thích.</p>
+<div class="stats"><span class="pill">📚 13 câu hỏi</span><span class="pill">🔀 Xáo trộn mỗi lượt</span><span class="pill">✅ Chấm ngay</span></div>
+</section>
+<div class="toolbar"><div id="counter">Câu 1 / 13</div><div class="pill" id="score">Đúng: 0</div></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<section class="card" id="quiz">
+<div class="qtop"><span class="tag" id="topic">Chủ đề</span><span id="kind">Chọn đáp án</span></div>
+<h2 id="question"></h2><div class="hint" id="hint"></div>
+<div id="answerArea" class="options"></div>
+<div class="feedback" id="feedback"></div>
+<div class="actions"><button class="btn" id="check">Kiểm tra</button><button class="btn secondary" id="next" disabled>Câu tiếp theo →</button></div>
+</section>
+<section class="result" id="result"><h2>Hoàn thành lượt luyện tập!</h2><strong id="finalScore"></strong><p id="message"></p><button class="btn" id="again">🔀 Làm lượt mới</button></section>
+<footer>Học chắc từng câu – hiểu lý do, không chỉ học thuộc đáp án.</footer>
+</main>
+<script>
+const bank = [
+{topic:"Phân loại rừng",kind:"multi",q:"Những mục đích nào thuộc loại rừng đặc dụng? (1) Bảo tồn nguồn gen cây quý hiếm. (2) Bảo vệ bờ biển, hạn chế sóng. (3) Bảo tồn hệ sinh thái tự nhiên phục vụ nghiên cứu. (4) Cung cấp tre, nứa làm nguyên liệu.",a:["1","3"],why:"Rừng đặc dụng bảo tồn thiên nhiên, nguồn gen và phục vụ nghiên cứu. Bảo vệ bờ biển là rừng phòng hộ; cung cấp nguyên liệu là rừng sản xuất."},
+{topic:"Phân loại rừng",kind:"number",q:"Trong các loại: rừng phòng hộ, rừng lá kim, rừng đặc dụng, rừng tre nứa, rừng sản xuất, có bao nhiêu loại được phân loại theo mục đích sử dụng chủ yếu?",a:"3",why:"Có 3 loại: rừng phòng hộ, rừng đặc dụng và rừng sản xuất. Rừng lá kim, rừng tre nứa được gọi theo đặc điểm thảm thực vật."},
+{topic:"Trồng rừng",kind:"number",q:"Nén đất quanh gốc khi trồng cây con rễ trần có bao nhiêu mục đích đúng? (1) Tăng tiếp xúc giữa rễ và đất. (2) Giúp cây đứng vững. (3) Làm rễ trồi khỏi đất. (4) Làm đất cách xa rễ.",a:"2",why:"Đúng là (1) và (2): giúp rễ tiếp xúc với đất và giúp cây đứng vững."},
+{topic:"Trồng rừng",kind:"number",q:"Quy trình trồng rừng bằng cây con có bầu được thực hiện qua bao nhiêu bước cơ bản?",a:"6",why:"Theo quy trình học trong bài: tạo lỗ trong hố, rạch bỏ vỏ bầu, đặt bầu, lấp đất lần 1, lấp đất lần 2 và vun gốc."},
+{topic:"Chăm sóc rừng",kind:"multi",q:"Đất quanh gốc bị đóng váng. Cần điều chỉnh thao tác nào? (1) Cuốc sâu sát thân. (2) Xới nhẹ lớp đất mặt. (3) Kéo nhẹ thân cây lên. (4) Điều chỉnh độ sâu để tránh đứt rễ.",a:["2","4"],why:"Chỉ xới nhẹ lớp đất mặt và điều chỉnh độ sâu để không làm tổn thương rễ. Không cuốc sâu sát gốc hoặc kéo thân cây."},
+{topic:"Phân loại rừng",kind:"multi",q:"Những mục đích nào thuộc rừng phòng hộ? (1) Chắn gió, hạn chế cát bay ven biển. (2) Cung cấp gỗ nguyên liệu. (3) Bảo tồn động vật quý hiếm. (4) Bảo vệ đất và nguồn nước đầu nguồn.",a:["1","4"],why:"Rừng phòng hộ chắn gió, chắn cát, bảo vệ đất và nguồn nước. Cung cấp gỗ là rừng sản xuất; bảo tồn động vật quý hiếm là rừng đặc dụng."},
+{topic:"Chăm sóc rừng",kind:"multi",q:"Đất quanh gốc bị nén chặt. Cần điều chỉnh thao tác nào? (1) Xới nhẹ lớp đất mặt. (2) Xới sâu làm lộ rễ. (3) Điều chỉnh độ sâu tránh tổn thương rễ. (4) Dùng cuốc bẩy đất sát thân.",a:["1","3"],why:"Xới nhẹ và kiểm soát độ sâu để đất tơi xốp mà không làm đứt hoặc lộ rễ."},
+{topic:"Trồng rừng",kind:"multi",q:"Trồng cây con rễ trần nhưng hố quá nông làm rễ bị gập. Trước khi lấp đất, cần làm gì? (1) Nhấc cây ra, đào hố sâu thêm. (2) Gập rễ sát thân. (3) Đặt cây ngay ngắn, để rễ duỗi tự nhiên. (4) Nén chặt phần rễ đang gập.",a:["1","3"],why:"Đào hố đủ sâu, sau đó đặt cây thẳng và để rễ duỗi tự nhiên. Không gập rễ hoặc nén đất khi rễ đang bị gập."},
+{topic:"Dự toán trồng rau",kind:"number",q:"Cần đất cho 4 chậu, mỗi chậu 2 kg. Đất bán theo túi 3 kg giá 12 nghìn đồng/túi; hạt giống giá 8 nghìn đồng. Cần ít nhất bao nhiêu nghìn đồng?",a:"44",why:"Cần 4 × 2 = 8 kg đất. Phải mua 3 túi (9 kg), tiền đất 3 × 12 = 36 nghìn. Cộng 8 nghìn tiền hạt giống: 44 nghìn đồng."},
+{topic:"Trồng rừng",kind:"multi",q:"Đặt cây con có bầu vào hố quá nông làm mặt bầu nhô cao. Cần điều chỉnh gì? (1) Ấn mạnh lên bầu. (2) Nhấc bầu ra, điều chỉnh độ sâu hố. (3) Bóp bớt đất trong bầu. (4) Đặt lại bầu ngay ngắn, giữ thân cây thẳng.",a:["2","4"],why:"Điều chỉnh hố cho đủ sâu rồi đặt bầu ngay ngắn, giữ thân thẳng. Không ấn mạnh hoặc bóp đất trong bầu."},
+{topic:"Vai trò của rừng",kind:"number",q:"Có bao nhiêu nội dung thể hiện vai trò của rừng? (1) Điều hòa khí hậu. (2) Bảo vệ nguồn nước. (3) Cung cấp nơi ở cho động vật. (4) Làm tăng nguy cơ sạt lở.",a:"3",why:"(1), (2), (3) là vai trò của rừng. Rừng giúp hạn chế sạt lở nên (4) sai."},
+{topic:"Trồng rừng",kind:"number",q:"Quy trình trồng rừng bằng cây con rễ trần được thực hiện qua bao nhiêu bước cơ bản?",a:"5",why:"Gồm 5 bước: tạo lỗ trong hố, đặt cây vào hố, lấp đất, nén đất và vun gốc."},
+{topic:"Trồng rừng",kind:"number",q:"Lấp và nén đất sau khi đặt bầu cây vào hố có bao nhiêu mục đích đúng? (1) Giúp bầu tiếp xúc với đất. (2) Giúp cây đứng vững. (3) Làm bầu trồi khỏi hố. (4) Tạo khoảng trống quanh bầu.",a:"2",why:"Đúng là (1) và (2): giúp bầu tiếp xúc với đất và giúp cây đứng vững. Cần lấp kín quanh bầu, không tạo khoảng trống."}
+];
+let order=[],idx=0,score=0,locked=false;
+const $=id=>document.getElementById(id);
+function shuffle(arr){let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function start(){order=shuffle(bank);idx=0;score=0;locked=false;$("score").textContent="Đúng: 0";$("quiz").style.display="block";$("result").style.display="none";render();}
+function render(){locked=false;let q=order[idx];$("counter").textContent=`Câu ${idx+1} / ${order.length}`;$("bar").style.width=`${idx/order.length*100}%`;$("topic").textContent=q.topic;$("kind").textContent=q.kind==="multi"?"Chọn các số đúng":"Nhập đáp án";$("question").textContent=q.q;$("hint").textContent=q.kind==="multi"?"Chọn tất cả số thứ tự đúng.":"Nhập một số, không cần ghi đơn vị."; $("feedback").className="feedback";$("feedback").textContent="";$("check").disabled=false;$("next").disabled=true;
+let area=$("answerArea");area.innerHTML="";
+if(q.kind==="multi"){["1","2","3","4"].forEach(n=>{let lab=document.createElement("label");lab.className="opt";lab.innerHTML=`<input type="checkbox" value="${n}"><span>Ý (${n})</span>`;area.appendChild(lab);});}
+else{area.innerHTML='<input id="numeric" type="number" min="0" placeholder="Nhập đáp án">';}}
+function check(){if(locked)return;let q=order[idx],given;
+if(q.kind==="multi"){given=[...$("answerArea").querySelectorAll("input:checked")].map(x=>x.value).sort();if(!given.length){$("feedback").className="feedback bad";$("feedback").textContent="Bạn hãy chọn ít nhất một ý rồi kiểm tra nhé.";return;}}
+else{let v=$("numeric").value.trim();if(!v){$("feedback").className="feedback bad";$("feedback").textContent="Bạn hãy nhập đáp án trước nhé.";return;}given=v;}
+let correct=q.kind==="multi"?JSON.stringify(given)===JSON.stringify(q.a):String(given)===String(q.a);
+if(correct)score++;locked=true;$("score").textContent=`Đúng: ${score}`;$("feedback").className="feedback "+(correct?"good":"bad");$("feedback").innerHTML=(correct?"✅ Chính xác! ":"❌ Chưa đúng. ")+(q.kind==="multi"?"Đáp án: "+q.a.join(", "):"Đáp án: "+q.a)+".<br>"+q.why;$("check").disabled=true;$("next").disabled=false;$("next").textContent=idx===order.length-1?"Xem kết quả":"Câu tiếp theo →";}
+function next(){if(!locked)return;if(idx<order.length-1){idx++;render();}else{$("quiz").style.display="none";$("result").style.display="block";$("bar").style.width="100%";$("finalScore").textContent=`${score} / ${order.length}`;$("message").textContent=score===order.length?"Xuất sắc! Bạn đã trả lời đúng tất cả.":score>=9?"Làm tốt lắm! Xem lại lời giải những câu sai để nhớ lâu hơn.":"Hãy đọc phần giải thích rồi thử lại một lượt nhé.";}}
+$("check").addEventListener("click",check);$("next").addEventListener("click",next);$("again").addEventListener("click",start);start();
+</script>
+</body>
+</html>
